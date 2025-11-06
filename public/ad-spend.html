@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Responsive Admin &amp; Dashboard Template based on Bootstrap 5">
+    <meta name="author" content="AdminKit">
+    <meta name="keywords" content="adminkit, bootstrap, admin, dashboard, klephant">
+
+    <title>Ad Spend Report - Klephant</title>
+
+    <link href="css/app.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        .table-responsive {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+      
+        table.table {
+          min-width: 600px; /* Ensures headers don’t wrap too tight on mobile */
+        }
+      
+        @media (max-width: 576px) {
+          .table td, .table th {
+            font-size: 14px;
+            padding: 0.5rem;
+          }
+        }
+      </style>
+      
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar js-sidebar">
+            <div class="sidebar-content js-simplebar">
+                <a class="sidebar-brand" href="index.html">
+                    <span class="align-middle">Klephant</span>
+                </a>
+
+                <ul class="sidebar-nav">
+                    <li class="sidebar-header">Menu</li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="cod-orders.html">
+                            <i class="align-middle" data-feather="package"></i>
+                            <span class="align-middle">COD Orders</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="inventory-report.html">
+                            <i class="align-middle" data-feather="bar-chart-2"></i>
+                            <span class="align-middle">Inventory</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item active">
+                        <a class="sidebar-link" href="ad-spend.html">
+                            <i class="align-middle" data-feather="trending-up"></i>
+                            <span class="align-middle">Ad Spend</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="bday-message.html">
+                            <i class="align-middle" data-feather="gift"></i>
+                            <span class="align-middle">B'day Messages</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="abandoned-orders.html">
+                          <i class="align-middle" data-feather="shopping-cart"></i>
+                          <span class="align-middle">Abandoned Orders</span>
+                        </a>
+                      </li>
+                      <li class="sidebar-item">
+						<a class="sidebar-link" href="feedback-message.html">
+							<i class="align-middle" data-feather="message-circle"></i>
+							<span class="align-middle">Feedback</span>
+						</a>
+					</li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="utilities.html">
+                            <i class="align-middle" data-feather="tool"></i>
+                            <span class="align-middle">Utilities</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="new-launches.html">
+                            <i class="align-middle" data-feather="tool"></i>
+                            <span class="align-middle">New Launches</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main content -->
+        <div class="main">
+            <!-- Navbar -->
+            <nav class="navbar navbar-expand navbar-light navbar-bg">
+                <a class="sidebar-toggle js-sidebar-toggle">
+                    <i class="hamburger align-self-center"></i>
+                </a>
+            </nav>
+
+            <main class="content">
+                <div class="container-fluid p-0">
+                    <h1 class="h3 mb-3"><strong>Ad Spend & ROAS Report</strong></h1>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered align-middle">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th scope="col">Date</th>
+                                                    <th scope="col">Ad Spend</th>
+                                                    <th scope="col">Shopify Sales</th>
+                                                    <th scope="col">ROAS</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="roas-table-body">
+                                                <!-- Rows will be populated by GAS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="text-muted text-center">
+                        Klephant • Ad Spend Analytics
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const API_GATEWAY_URL = "https://gas-proxy-1086571874387.us-central1.run.app/gasProxy";
+    // const API_GATEWAY_URL = "https://vercel-proxy-6x6lwmhxy-rahul22061980s-projects.vercel.app/api/gasProxy";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchROASSummary();
+        });
+
+        function fetchROASSummary() {
+            const tbody = document.getElementById("roas-table-body");
+            tbody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+
+            const url = `${API_GATEWAY_URL}?method=getMTDROASSummary`;
+
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    const rows = data?.data?.result;
+
+                    if (!data.success || !Array.isArray(rows)) {
+                        tbody.innerHTML = "<tr><td colspan='4'>No data found.</td></tr>";
+                        return;
+                    }
+
+                    console.log('Summary:', rows);
+                    tbody.innerHTML = ""; // Clear loading row
+
+                    rows.forEach(row => {
+                        const tr = document.createElement("tr");
+
+                        const isTotalRow = row.date.toLowerCase() === "total";
+                        if (isTotalRow) {
+                            tr.style.backgroundColor = "#d4edda"; // light green
+                            tr.style.fontWeight = "bold";
+                        }
+
+                        tr.innerHTML = `
+                            <td>${row.date}</td>
+                            <td>${row.ad_spent}</td>
+                            <td>${row.shopify_sales}</td>
+                            <td>${row.roas}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => {
+                    console.error("Error fetching ROAS summary:", err);
+                    tbody.innerHTML = "<tr><td colspan='4'>Error loading data.</td></tr>";
+                });
+        }
+
+    </script>
+</body>
+
+</html>

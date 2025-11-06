@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COD Orders - Klephant Admin</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="css/app.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar js-sidebar">
+      <div class="sidebar-content js-simplebar">
+        <a class="sidebar-brand" href="index.html">
+          <span class="align-middle">Klephant</span>
+        </a>
+
+        <ul class="sidebar-nav">
+          <li class="sidebar-header">
+            Menu
+          </li>
+          <li class="sidebar-item">
+            <a class="sidebar-link" href="cod-orders.html">
+              <i class="align-middle" data-feather="package"></i>
+              <span class="align-middle">COD Orders</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main">
+      <nav class="navbar navbar-expand navbar-light navbar-bg">
+        <a class="sidebar-toggle js-sidebar-toggle">
+          <i class="hamburger align-self-center"></i>
+        </a>
+        <div class="navbar-collapse collapse">
+          <ul class="navbar-nav navbar-align">
+            <li class="nav-item dropdown">
+              <a class="nav-icon dropdown-toggle d-inline-block" href="#" id="alertsDropdown" data-bs-toggle="dropdown">
+                <div class="position-relative">
+                  <i class="align-middle" data-feather="bell"></i>
+                  <span class="indicator">4</span>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Main content for COD Orders -->
+      <main class="content">
+        <div class="container-fluid p-0">
+          <h1 class="h3 mb-3"><strong>COD Orders</strong></h1>
+
+          <button class="btn btn-primary mb-3" onclick="fetchCODOrders()">🔄 Load COD Orders</button>
+
+          <div id="codOrdersContainer" class="col-12">Click "Load COD Orders" to begin.</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Sidebar toggle functionality (ensure this script is included)
+    document.querySelector('.js-sidebar-toggle').addEventListener('click', function () {
+      document.querySelector('#sidebar').classList.toggle('active');
+    });
+
+    const API_GATEWAY_URL = "https://ehnk5omm4h.execute-api.ap-south-1.amazonaws.com/gas-proxy";
+
+    // Fetch COD Orders from API Gateway
+    function fetchCODOrders() {
+      const container = document.getElementById("codOrdersContainer");
+      container.innerHTML = "Loading...";
+
+      const url = `${API_GATEWAY_URL}?method=getLatestCODOrders&limit=10`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          console.log("Received orders:", data);
+
+          // Check for the correct response structure
+          if (!data.success || !data.data || !data.data.result || !data.data.result.length) {
+            container.innerHTML = "No orders found.";
+            return;
+          }
+
+          const orders = data.data.result;
+
+          let html = "";
+          orders.forEach(order => {
+            const status = (order.replyText || '').toLowerCase().includes("confirmed") ? "Confirmed" : "Open";
+            const date = new Date(order.orderDate).toLocaleDateString();
+
+            html += `
+              <div class="card mb-4 shadow-sm p-4" style="line-height: 2;">
+                <div class="row">
+                  <div class="col-12 d-flex justify-content-between">
+                    <h5 class="mb-1">Order #${order.orderNo}</h5>
+                    <span class="text-muted">${date}</span>
+                  </div>
+                  <div class="col-12 d-flex justify-content-between mb-1">
+                    <div><strong>Customer:</strong> ${order.customerName}</div>
+                    <div><strong>Items:</strong> ${order.pieces}</div>
+                  </div>
+                  <div class="col-12 mb-1">
+                    <strong>Phone:</strong> ${order.customerPhone} 
+                    <a href="tel:${order.customerPhone}" class="btn btn-sm btn-outline-primary ms-2">📞 Call</a>
+                  </div>
+                  <div class="col-12 d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>Status:</strong> 
+                      <span class="badge ${status === 'Confirmed' ? 'bg-success' : 'bg-warning text-dark'} ms-2">${status}</span>
+                    </div>
+                    ${status === 'Open' ? `<button class="btn btn-success btn-sm" onclick="confirmCOD('${order.orderNo}', this)">Confirm COD</button>` : ''}
+                  </div>
+                </div>
+              </div>`;
+          });
+
+          container.innerHTML = html;
+        })
+        .catch(err => {
+          container.innerHTML = "❌ Error loading orders: " + err.message;
+        });
+    }
+
+    // Confirm COD function
+    function confirmCOD(orderNo, btn) {
+      // Confirm the action with the user
+      if (!confirm(`Mark Order #${orderNo} as Confirmed?`)) return;
+
+      // Ensure the URL is formed properly
+      const url = `${API_GATEWAY_URL}?method=confirmCODOrder&orderNo=${encodeURIComponent(orderNo)}`;
+
+      console.log('Requesting URL:', url);  // Log the URL to verify it's correct
+
+      // Send the request to the API Gateway
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          console.log("Response Data:", data);  // Log the response to inspect it
+
+          if (!data.success) {
+            throw new Error(data.message || "An unknown error occurred.");
+          }
+
+          // Access the result (confirmation message) properly from 'data.data.result'
+          const confirmationMessage = data.data.result;
+
+          alert(`✅ ${confirmationMessage}`);  // Display the confirmation message
+
+          // Update the UI to reflect the confirmed status
+          const card = btn.closest(".card");
+          const statusSpan = card.querySelector(".badge");
+
+          if (statusSpan) {
+            statusSpan.textContent = "Confirmed";
+            statusSpan.className = "badge bg-success ms-2";
+          }
+
+          // Disable the "Confirm COD" button and change its appearance
+          btn.disabled = true;
+          btn.classList.remove("btn-success");
+          btn.classList.add("btn-secondary");
+          btn.textContent = "Confirmed";
+        })
+        .catch(err => {
+          alert("❌ Error confirming order: " + err.message);
+        });
+    }
+  </script>
+
+</body>
+
+</html>

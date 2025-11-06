@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Launches | Klephant</title>
+  <link href="css/app.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar js-sidebar">
+      <div class="sidebar-content js-simplebar">
+        <a class="sidebar-brand" href="index.html">
+          <span class="align-middle">Klephant</span>
+        </a>
+        <ul class="sidebar-nav">
+        <li class="sidebar-header">Menu</li>
+        <li class="sidebar-item"><a class="sidebar-link" href="cod-orders.html"><i class="align-middle"
+                    data-feather="package"></i><span class="align-middle">COD Orders</span></a></li>
+        <li class="sidebar-item"><a class="sidebar-link" href="inventory-report.html"><i class="align-middle"
+                    data-feather="bar-chart-2"></i><span class="align-middle">Inventory</span></a></li>
+        <li class="sidebar-item"><a class="sidebar-link" href="ad-spend.html"><i class="align-middle"
+                    data-feather="trending-up"></i><span class="align-middle">Ad Spend</span></a></li>
+        <li class="sidebar-item"><a class="sidebar-link" href="bday-message.html"><i class="align-middle"
+                    data-feather="gift"></i><span class="align-middle">B'day Messages</span></a></li>
+        <li class="sidebar-item"><a class="sidebar-link" href="abandoned-orders.html"><i class="align-middle"
+                    data-feather="shopping-cart"></i><span class="align-middle">Abandoned Orders</span></a></li>
+        <li class="sidebar-item"><a class="sidebar-link" href="feedback-message.html"><i class="align-middle"
+                    data-feather="message-circle"></i><span class="align-middle">Feedback</span></a></li>
+        <li class="sidebar-item">
+            <a class="sidebar-link" href="utilities.html">
+                <i class="align-middle" data-feather="tool"></i>
+                <span class="align-middle">Utilities</span>
+            </a>
+        </li>
+        <li class="sidebar-item active">
+            <a class="sidebar-link" href="new-launches.html">
+                <i class="align-middle" data-feather="tool"></i>
+                <span class="align-middle">New Launches</span>
+            </a>
+        </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="main">
+      <nav class="navbar navbar-expand navbar-light navbar-bg">
+        <a class="sidebar-toggle js-sidebar-toggle">
+          <i class="hamburger align-self-center"></i>
+        </a>
+      </nav>
+
+      <main class="content">
+        <div class="container-fluid p-0">
+          <h1 class="h3 mb-3">🚀 New Launches</h1>
+          <div class="row">
+            <div class="col-xl-12 col-xxl-12 d-flex">
+              <div class="w-100">
+                <div class="row">
+                  <div id="newLaunchContainer" class="col-12">Loading...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="container-fluid">
+          <div class="text-muted text-center">Klephant • New Launches</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    const API_GATEWAY_URL = "https://gas-proxy-1086571874387.us-central1.run.app/gasProxy";
+    // const API_GATEWAY_URL = "https://vercel-proxy-6x6lwmhxy-rahul22061980s-projects.vercel.app/api/gasProxy";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchNewLaunchCustomers();
+    });
+
+    function fetchNewLaunchCustomers() {
+      const container = document.getElementById("newLaunchContainer");
+      container.innerHTML = "Loading...";
+
+      const url = `${API_GATEWAY_URL}?method=getNewLaunchCustomers`;
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          const customers = (((data || {}).data || {}).result || {}).data?.result || [];
+
+          if (!customers.length) {
+            container.innerHTML = "No new launch customers found.";
+            return;
+          }
+
+          let html = "";
+
+          customers.forEach(cust => {
+            // Array of 6 different WhatsApp messages
+            // const messages = [
+            //   `Hey Moms! 💕\nYou already love Klephant's Kids Night Suits—now it's your turn! Treat yourself to the same cute prints & comfy feel with our new MOMs Night Suits.\n\nhttps://www.klephant.com/collections/mom-sleepwear\n\nPlus, check out our latest launches—Mom PJs, Kids T-Shirts, Socks & more!\nHappy shopping! ✨\n\nhttps://www.klephant.com/collections/new-launch`,
+              
+            //   `Hey Moms! 💕\nYour kiddos love their Klephant Night Suits—why not join them? Discover the same cozy prints & comfort in our brand new MOMs Night Suits.\n\nhttps://www.klephant.com/collections/mom-sleepwear\n\nDon't miss out on the latest launches—Mom PJs, Kids Tees, Socks & more!\nHappy shopping! ✨\n\nhttps://www.klephant.com/collections/new-launch`,
+              
+            //   `Hi Super Moms! 🌸\nAlready a fan of Klephant's Kids Night Suits? Now, grab the same adorable styles for yourself with our fresh MOMs Night Suits.\n\nhttps://www.klephant.com/collections/mom-sleepwear\n\nAlso explore new arrivals—Mom PJs, T-Shirts for Kids, Socks & more!\nEnjoy shopping! ✨\n\nhttps://www.klephant.com/collections/new-launch`,
+              
+            //   `Hello Moms! 💖\nYour kids sleep in style with Klephant, now you can too! Check out our comfy, matching MOMs Night Suits—designed just for you.\n\nhttps://www.klephant.com/collections/mom-sleepwear\n\nPlus, see what's new—Mom PJs, Kids Tees, Socks & a lot more!\nShop now & smile! 🌟\n\nhttps://www.klephant.com/collections/new-launch`,
+              
+            //   `Dear Moms,\nYou make Klephant's Kids Night Suits look cool—why not try the same for yourself? Our MOMs Night Suits are here, in your favorite prints!\n\nhttps://www.klephant.com/collections/mom-sleepwear\n\nAlso, discover our latest drops—Mom's PJs, Kids' Tees, Socks, and beyond!\nHappy shopping!\n\nhttps://www.klephant.com/collections/new-launch`,
+              
+            //   `Hey Lovely Moms! 🌼\nKids adore their Klephant Night Suits, and now it's time to treat yourself! Enjoy matching comfort & prints with our new MOMs Night Suits.\n\nhttps://www.klephant.com/collections/mom-sleepwear\n\nExplore even more—Mom PJs, Kids T-Shirts, Socks & lots more in our latest arrivals.\nJoyful shopping! ✨\n\nhttps://www.klephant.com/collections/new-launch`
+            // ];
+
+            const messages = [
+              `Hey Moms! 💕\nKeep your little ones cozy and cute this season with Klephant's new *Classic Sweatshirts*! Made with our signature soft fabric and available in the most adorable colors.\n\nhttps://www.klephant.com/collections/sweatshirt\n\nAlso, explore all our latest launches—Night Suits, Tees, Socks & more!\nHappy shopping! ✨\n\nhttps://www.klephant.com/collections/new-launch`,
+
+              `Hi Super Moms! 🌈\nIntroducing our latest *Classic Sweatshirts* for kids—designed for warmth, comfort, and style! 💫 Crafted with Klephant’s trusted quality and cutest color palette.\n\nhttps://www.klephant.com/collections/sweatshirt\n\nDon’t miss our new arrivals—fresh prints & cozy picks await!\nShop now ➡️\n\nhttps://www.klephant.com/collections/new-launch`,
+
+              `Hello Moms! 💖\nSnuggle season is here! Wrap your kids in comfort with Klephant’s new *Classic Sweatshirts*—soft, stylish, and oh-so-adorable in every color.\n\nhttps://www.klephant.com/collections/sweatshirt\n\nPlus, check out what’s new—Tees, Night Suits, Socks & more!\nShop your favorites today! 🌟\n\nhttps://www.klephant.com/collections/new-launch`,
+
+              `Hey Lovely Moms! 🌼\nKlephant brings you *Classic Sweatshirts* your kids will love! Same trusted quality, now in the cutest winter colors—perfect for every playful day.\n\nhttps://www.klephant.com/collections/sweatshirt\n\nAnd don’t miss our latest launches—fun prints, comfy wear & more!\nHappy shopping! ✨\n\nhttps://www.klephant.com/collections/new-launch`,
+
+              `Dear Moms, 💕\nSay hello to cozy comfort! Our *Classic Sweatshirts* for kids are here—adorable colors, premium feel, and the same quality you trust from Klephant.\n\nhttps://www.klephant.com/collections/sweatshirt\n\nAlso explore our newest arrivals—Night Suits, T-Shirts, Socks & beyond!\nShop now 🌈\n\nhttps://www.klephant.com/collections/new-launch`
+            ];
+
+
+            // Randomly select one message
+            const randomIndex = Math.floor(Math.random() * messages.length);
+            const msg = messages[randomIndex];
+
+            const whatsappLink = `https://wa.me/91${cust.phone}?text=${encodeURIComponent(msg)}`;
+
+            html += `
+              <div class="card mb-4 shadow-sm p-4" style="font-size: 1.05rem;">
+                <div class="row gy-2">
+                  <div class="col-12">
+                    <strong>Customer:</strong> ${cust.firstName} ${cust.lastName || ""}
+                  </div>
+                  <div class="col-12">
+                    <strong>Phone:</strong> ${cust.phone}
+                  </div>
+                  <div class="col-12 d-flex flex-wrap gap-2 mt-2">
+                    <button class="btn btn-success btn-md px-3 py-2" data-whatsapp-link="${encodeURIComponent(whatsappLink)}" data-phone="${cust.phone}" onclick="handleWhatsAppClick(this)">
+                      <img src="https://img.icons8.com/color/24/whatsapp--v1.png" width="20" height="20" alt="WhatsApp" style="vertical-align: middle; margin-right: 6px;">
+                      WhatsApp
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="markNewLaunchContacted('${cust.phone}')">✅ Update</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          container.innerHTML = html;
+        })
+        .catch(err => {
+          container.innerHTML = "❌ Error loading data: " + err.message;
+        });
+    }
+
+    function handleWhatsAppClick(button) {
+      const encodedLink = decodeURIComponent(button.dataset.whatsappLink);
+      const phone = button.dataset.phone;
+      window.open(encodedLink, '_blank');
+      markNewLaunchContacted(phone);
+    }
+
+    function markNewLaunchContacted(phone) {
+      const url = `${API_GATEWAY_URL}?method=updateNewLaunchSentStatus&phone=${encodeURIComponent(phone)}`;
+
+      const button = document.querySelector(`button[onclick="markNewLaunchContacted('${phone}')"]`);
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Updating...";
+      }
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            if (button) {
+              button.textContent = "✅ Updated";
+              button.classList.remove("btn-outline-primary");
+              button.classList.add("btn-secondary");
+            }
+          } else {
+            alert("❌ Failed to update: " + data.message);
+            if (button) {
+              button.textContent = "Retry Update";
+              button.disabled = false;
+            }
+          }
+        })
+        .catch(err => {
+          alert("❌ Error: " + err.message);
+          if (button) {
+            button.textContent = "Retry Update";
+            button.disabled = false;
+          }
+        });
+    }
+  </script>
+</body>
+
+</html>
