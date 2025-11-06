@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "klephantdashboard-5bc4f",
+    "DashboardProd": "klephantdashboard-5bc4f"
+  },
+  "targets": {},
+  "etags": {}
+}

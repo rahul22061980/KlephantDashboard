@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "klephant-ops",
+    "DashboardProd": "klephantdashboard-5bc4f",
+    "kops": "klephant-ops"
+  },
+  "targets": {},
+  "etags": {}
+}
