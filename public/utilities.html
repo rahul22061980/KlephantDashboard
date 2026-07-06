@@ -37,12 +37,12 @@
                     <li class="sidebar-item active"><a class="sidebar-link" href="utilities.html"><i
                                 class="align-middle" data-feather="tool"></i><span
                                 class="align-middle">Utilities</span></a></li>
-                                <li class="sidebar-item">
-                                    <a class="sidebar-link" href="new-launches.html">
-                                        <i class="align-middle" data-feather="tool"></i>
-                                        <span class="align-middle">New Launches</span>
-                                    </a>
-                                </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="new-launches.html">
+                            <i class="align-middle" data-feather="tool"></i>
+                            <span class="align-middle">New Launches</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </nav>
@@ -133,6 +133,34 @@
                                         <div id="orderLookupProcessing" class="mt-3 text-warning d-none">🔄 Searching...
                                         </div>
                                         <div id="orderLookupResult" class="mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Check Inventory -->
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0">📦 Check Inventory</h5>
+                                    <a data-bs-toggle="collapse" href="#collapseCheckInventory" role="button"
+                                        aria-expanded="false" aria-controls="collapseCheckInventory">
+                                        <i data-feather="chevron-down"></i>
+                                    </a>
+                                </div>
+                                <div id="collapseCheckInventory" class="collapse">
+                                    <div class="card-body">
+                                        <form id="checkInventoryForm">
+                                            <div class="mb-3">
+                                                <label class="form-label">Style Code</label>
+                                                <select id="inventoryStyleSelect" class="form-select" required>
+                                                    <option value="" disabled selected>Loading styles...</option>
+                                                </select>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary" disabled
+                                                id="checkInventoryBtn">Check Inventory</button>
+                                        </form>
+                                        <div id="inventoryProcessing" class="mt-3 text-warning d-none">🔄 Fetching
+                                            inventory...</div>
+                                        <div id="inventoryResult" class="mt-3"></div>
                                     </div>
                                 </div>
                             </div>
@@ -313,6 +341,97 @@
             } catch (err) {
                 orderLookupProcessing.classList.add("d-none");
                 orderLookupResult.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
+            }
+        });
+
+
+        // Check Inventory
+        const inventoryForm = document.getElementById("checkInventoryForm");
+        const inventoryProcessing = document.getElementById("inventoryProcessing");
+        const inventoryResult = document.getElementById("inventoryResult");
+        const inventoryStyleSelect = document.getElementById("inventoryStyleSelect");
+        const checkInventoryBtn = document.getElementById("checkInventoryBtn");
+        let stylesLoaded = false;
+
+        // Fetch styles when the card is expanded for the first time
+        const collapseCheckInventory = document.getElementById("collapseCheckInventory");
+        collapseCheckInventory.addEventListener("shown.bs.collapse", async () => {
+            if (stylesLoaded) return;
+            try {
+                const url = `${API_GATEWAY_URL}?method=getAvailableStylesAndSizes`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const result = data?.data?.result?.data?.result || {};
+                const styles = result.styles || [];
+
+                inventoryStyleSelect.innerHTML = '<option value="" disabled selected>-- Select a Style --</option>';
+                styles.forEach(style => {
+                    const opt = document.createElement("option");
+                    opt.value = style;
+                    opt.textContent = style;
+                    inventoryStyleSelect.appendChild(opt);
+                });
+                checkInventoryBtn.disabled = false;
+                stylesLoaded = true;
+            } catch (err) {
+                inventoryStyleSelect.innerHTML = '<option value="" disabled selected>Failed to load styles</option>';
+            }
+        });
+
+        inventoryForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const style = inventoryStyleSelect.value.trim().toUpperCase();
+            if (!style) return;
+
+            inventoryProcessing.classList.remove("d-none");
+            inventoryResult.innerHTML = "";
+
+            const url = `${API_GATEWAY_URL}?method=getInventoryReport&styles=${encodeURIComponent(style)}`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+
+                inventoryProcessing.classList.add("d-none");
+
+                const items = data?.data?.result?.data?.result || [];
+
+                if (data.success && Array.isArray(items) && items.length > 0) {
+                    const tableRows = items.map(item => `
+                        <tr>
+                            <td>${item.style}</td>
+                            <td>${item.size}</td>
+                            <td>${item.inventoryAdded}</td>
+                            <td>${item.sold}</td>
+                            <td class="${item.remaining <= 0 ? 'text-danger fw-bold' : ''}">${item.remaining}</td>
+                        </tr>
+                    `).join("");
+
+                    inventoryResult.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>✅ Inventory for ${style}</strong>
+                            <div class="table-responsive mt-3">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Style</th>
+                                            <th>Size</th>
+                                            <th>Added</th>
+                                            <th>Sold</th>
+                                            <th>Remaining</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${tableRows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    inventoryResult.innerHTML = `<div class="alert alert-warning">❌ No inventory data found for style: <strong>${style}</strong></div>`;
+                }
+            } catch (err) {
+                inventoryProcessing.classList.add("d-none");
+                inventoryResult.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
             }
         });
 

@@ -73,3 +73,5 @@ KlephantDashboard/
 
 # Temporary drive upload files
 .tmp.driveupload/
+.vercel
+.env*

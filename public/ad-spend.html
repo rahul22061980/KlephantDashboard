@@ -122,6 +122,8 @@
                                                     <th scope="col">Ad Spend</th>
                                                     <th scope="col">Shopify Sales</th>
                                                     <th scope="col">ROAS</th>
+                                                    <th scope="col">FB Purchase Value</th>
+                                                    <th scope="col">FB ROAS</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="roas-table-body">
@@ -157,7 +159,7 @@
 
         function fetchROASSummary() {
             const tbody = document.getElementById("roas-table-body");
-            tbody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+            tbody.innerHTML = "<tr><td colspan='6'>Loading...</td></tr>";
 
             const url = `${API_GATEWAY_URL}?method=getMTDROASSummary`;
 
@@ -167,7 +169,7 @@
                     const rows = data?.data?.result;
 
                     if (!data.success || !Array.isArray(rows)) {
-                        tbody.innerHTML = "<tr><td colspan='4'>No data found.</td></tr>";
+                        tbody.innerHTML = "<tr><td colspan='6'>No data found.</td></tr>";
                         return;
                     }
 
@@ -188,13 +190,15 @@
                             <td>${row.ad_spent}</td>
                             <td>${row.shopify_sales}</td>
                             <td>${row.roas}</td>
+                            <td>${row.fb_purchase_value || 'NA'}</td>
+                            <td>${row.fb_roas || 'NA'}</td>
                         `;
                         tbody.appendChild(tr);
                     });
                 })
                 .catch(err => {
                     console.error("Error fetching ROAS summary:", err);
-                    tbody.innerHTML = "<tr><td colspan='4'>Error loading data.</td></tr>";
+                    tbody.innerHTML = "<tr><td colspan='6'>Error loading data.</td></tr>";
                 });
         }
 
